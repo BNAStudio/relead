@@ -232,6 +232,20 @@ The baseline from 56 passing tests is 95.14% statements, 96.47% branches, 91.17%
 and 94.68% lines. Run `npm run test:coverage` for the current figures and the HTML report at
 `coverage/index.html`. The baseline records the current scope and is not a pass threshold.
 
+## Browser tests
+
+Run `npx playwright install chromium --no-shell` once, then `npm run test:e2e` from `frontend/`. On
+Linux CI, use `npx playwright install --with-deps chromium --no-shell` to install browser system libraries
+as well. Playwright starts a dedicated Vite development server at `http://127.0.0.1:4174`,
+so the workspace preview is available. Vite receives the example API base URL by default,
+and these tests run without a backend.
+
+The suite in `e2e/` checks deep-link recovery, desktop sidebar reflow, mobile keyboard focus,
+and horizontal overflow at five viewport widths. Vitest only discovers tests under `src/`.
+Use `npm run test:e2e:ui` to debug interactively. Playwright writes the HTML report to
+`playwright-report/` and failure screenshots and first-retry traces to `test-results/`.
+CI allows up to two retries. E2E runs separately from `npm run ci` and pre-commit.
+
 ## Quality gates
 
 Run `npm run ci` for formatting checks, lint, tests, and the production build. The build
@@ -257,4 +271,6 @@ Run these commands from `frontend/`:
 | `npm test`              | Run tests once without watch mode                    |
 | `npm run test:watch`    | Rerun tests as files change                          |
 | `npm run test:coverage` | Run tests once and report V8 coverage                |
+| `npm run test:e2e`      | Run Chromium browser tests                           |
+| `npm run test:e2e:ui`   | Open Playwright's interactive test runner            |
 | `npm run ci`            | Run format checks, lint, tests, typecheck, and build |

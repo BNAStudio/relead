@@ -1,5 +1,5 @@
 import { AxiosError, CanceledError } from 'axios';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, data } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { expect, onTestFinished, test } from 'vitest';
@@ -34,7 +34,7 @@ test('presents a safe route error and lets the user return home', async () => {
   );
 
   const heading = await screen.findByRole('heading', { name: 'Something went wrong' });
-  expect(heading).toHaveFocus();
+  await waitFor(() => expect(heading).toHaveFocus());
   expect(heading).toHaveAccessibleDescription(
     'You do not have permission to access this resource.',
   );
