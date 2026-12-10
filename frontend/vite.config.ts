@@ -16,6 +16,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test/setup.ts'],
     coverage: {
+      enabled: process.env.CI === 'true',
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: [

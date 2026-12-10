@@ -244,16 +244,30 @@ The suite in `e2e/` checks deep-link recovery, desktop sidebar reflow, mobile ke
 and horizontal overflow at five viewport widths. Vitest only discovers tests under `src/`.
 Use `npm run test:e2e:ui` to debug interactively. Playwright writes the HTML report to
 `playwright-report/` and failure screenshots and first-retry traces to `test-results/`.
-CI allows up to two retries. E2E runs separately from `npm run ci` and pre-commit.
+CI allows up to two retries. GitHub Actions runs E2E as a separate step after `npm run ci`.
+The pre-commit hook does not run browser tests.
 
 ## Quality gates
 
 Run `npm run ci` for formatting checks, lint, tests, and the production build. The build
-includes typechecking, so the CI script runs it only once. Coverage is measured separately.
+includes typechecking, so the CI script runs it only once. Run `npm run test:coverage` locally
+for coverage alone. With `CI=true`, the existing Vitest run also collects coverage.
 The root pre-commit hook runs the same CI command when staged changes touch `frontend/` and
 blocks the commit if any check fails. Backend-only changes skip the gate. Staged paths
 decide whether to run CI, and CI checks the frontend working tree without rewriting or
 staging files. Run `npm run format` before staging fixes.
+
+### GitHub Actions
+
+The [Frontend CI workflow](../.github/workflows/frontend-ci.yml) runs on pull requests to
+`main` and pushes to `main` that change `frontend/` or the workflow file. Run it manually
+from the Actions tab when needed. Outdated runs are canceled for the same ref.
+
+On Ubuntu, the workflow installs npm dependencies from the frontend lockfile using Node.js 24
+and runs `npm run ci` with coverage enabled. It then installs Chromium and its system libraries
+and runs Playwright. Husky is disabled, and the run uses the public loopback API URL from the
+example configuration. No backend or secrets are needed. Coverage and Playwright reports,
+including failure screenshots and retry traces when available, are retained for 7 days.
 
 ## Commands
 
