@@ -5,11 +5,23 @@ The frontend is a React application built with TypeScript and Vite. React Router
 ## Providers and error handling
 
 `src/main.tsx` mounts `App` in React StrictMode. `App` delegates provider composition to
-`src/app/providers/AppProviders.tsx`, which wraps `RouterProvider` in the shared React error boundary.
+`src/app/providers/AppProviders.tsx`, which composes the shared React error boundary, Material UI's
+`ThemeProvider` and `CssBaseline`, and React Router's `RouterProvider`.
 
 The global boundary catches rendering errors that reach it from its descendants. Its fallback
 focuses the heading, displays a generic message, and offers a keyboard-accessible button to reload
 the current page. React Router continues to handle route errors through `SystemErrorPage`.
+
+## Design system
+
+`src/shared/theme/tokens.ts` defines the ReLead palette, semantic colors, spacing, breakpoints, and
+corner radius. `theme.ts` configures Material UI typography, elevation, keyboard focus, and defaults
+for buttons, links, and text fields.
+
+Use theme values in Material UI components and `sx` styles. Brand teal pairs with navy text on filled
+controls. Use the darker teal for secondary text and outlines on light surfaces. The theme emits
+CSS variables and defines a light color scheme. A dark palette and mode switch can be added when
+their color pairs have been validated.
 
 ## Routing
 
