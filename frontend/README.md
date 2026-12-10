@@ -76,6 +76,21 @@ Import `apiClient` from `@/shared/api/client` for API requests. It uses the vali
 for payloads and pass an `AbortSignal` through the request options to cancel a request.
 Axios rejections retain their original error, including cancellation and response details.
 
+## Server state
+
+`src/shared/api/query-client.ts` creates one TanStack Query client outside React. `AppProviders`
+provides it to routes. Query results stay fresh for 60 seconds and inactive entries are kept for
+5 minutes. Window focus does not trigger a refetch. Mutation retries are disabled. Queries keep
+TanStack Query's default retry behavior until centralized error handling defines a policy.
+
+Start each query key with the owning feature. For organization-scoped data, put the organization
+ID next, then the resource and every input that affects the result. Use
+`[feature, organizationId, resource, params]` for scoped data and `[feature, resource, params]`
+for global data. Define keys in the feature that owns the query.
+
+Use TanStack Query for server data and React state for UI concerns such as open panels and unsaved
+form input. Query functions can pass TanStack Query's `signal` directly to the existing Axios client.
+
 ## Development workspace preview
 
 From `frontend/`, run `npm run dev -- --host localhost --port 5173 --strictPort` and open
