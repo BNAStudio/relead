@@ -24,6 +24,7 @@ export function ErrorState({ title = 'Something went wrong', message, action }: 
       spacing={2}
       sx={{ alignItems: 'flex-start', px: { xs: 2, sm: 3 }, py: { xs: 3, sm: 4 } }}
     >
+      <title>{`${title} | ReLead`}</title>
       <Typography
         variant="h1"
         id={titleId}

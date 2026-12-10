@@ -66,6 +66,18 @@ authentication or organization data and its route is registered only when `impor
 is true. To check the production behavior, run `npm run build` and `npm run preview` and visit
 `/dev/workspace` on the preview server. It resolves to the system 404.
 
+## Responsive and accessibility checks
+
+Check the public home, workspace preview, and 404 at 375, 768, 1024, and 1440 CSS px.
+At 320 CSS px, verify that content reflows without horizontal scrolling. In the workspace,
+confirm that the header stays visible while the main region scrolls independently.
+
+Use the keyboard to operate the sidebar toggle and verify that the mobile drawer traps focus,
+closes with Escape, and returns focus to the toggle. Check that the 404 focuses its heading
+and that the recovery link works with the keyboard. Confirm that each page has a descriptive
+browser title. With reduced motion enabled, check the sidebar, drawer, and compact-navigation
+tooltips. These checks cover selected WCAG 2.2 AA behaviors and do not establish conformance.
+
 ## Architecture conventions
 
 - `app/` composes the application, providers, and routes. Keep page components separate from route definitions.

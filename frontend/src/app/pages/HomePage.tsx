@@ -21,6 +21,7 @@ export function HomePage() {
         overflow: 'hidden',
       }}
     >
+      <title>Welcome to ReLead</title>
       <Box sx={{ alignSelf: 'center', p: { xs: 4, sm: 6, lg: 8 } }}>
         <Typography
           id="welcome-title"

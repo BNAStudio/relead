@@ -9,6 +9,7 @@ shadows[3] = '0 4px 16px rgba(7, 29, 73, 0.14)';
 
 export const theme = createTheme({
   cssVariables: true,
+  motion: { reducedMotion: 'system' },
   colorSchemes: { light: { palette: lightPalette } },
   spacing,
   breakpoints: { values: breakpoints },

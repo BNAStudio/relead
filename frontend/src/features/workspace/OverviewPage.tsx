@@ -12,6 +12,7 @@ const panelPadding = { xs: 2.5, sm: 3, lg: 4 };
 export function OverviewPage() {
   return (
     <Stack spacing={3}>
+      <title>{`${workspaceRouteMetadata.overview.title} | ReLead`}</title>
       <Box>
         <Typography variant="h1" sx={{ fontSize: 28, letterSpacing: '-0.02em' }}>
           {workspaceRouteMetadata.overview.title}
