@@ -2,9 +2,16 @@
 
 The frontend is a React application built with TypeScript and Vite. React Router runs in Data Mode with a minimal home page and system-level not-found and error handling.
 
-## Routing
+## Providers and error handling
 
-`src/main.tsx` mounts `App` in React StrictMode. `App` connects the browser router to React through `RouterProvider`.
+`src/main.tsx` mounts `App` in React StrictMode. `App` delegates provider composition to
+`src/app/providers/AppProviders.tsx`, which wraps `RouterProvider` in the shared React error boundary.
+
+The global boundary catches rendering errors that reach it from its descendants. Its fallback
+focuses the heading, displays a generic message, and offers a keyboard-accessible button to reload
+the current page. React Router continues to handle route errors through `SystemErrorPage`.
+
+## Routing
 
 - `src/app/router/router.tsx` defines the route tree. The root renders nested routes through `Outlet` and handles route errors with `SystemErrorPage`.
 - `src/app/router/paths.ts` defines paths used by routes and links. If a route needs parameters, define its URL builder here using React Router’s `generatePath`.
