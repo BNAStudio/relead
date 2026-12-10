@@ -18,7 +18,16 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.d.ts', 'src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx'],
+      exclude: [
+        'src/**/*.d.ts',
+        'src/**/*.test.{ts,tsx}',
+        'src/test/**',
+        'src/**/generated/**',
+        'src/**/*.{generated,config}.{ts,tsx}',
+        'src/config/paths.ts',
+        'src/shared/theme/{theme,tokens}.ts',
+        'src/main.tsx',
+      ],
       reporter: ['text', 'html'],
     },
   },

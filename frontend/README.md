@@ -205,8 +205,7 @@ only when the component needs `MemoryRouter` context.
 
 Prefer accessible role and name queries, awaited user interactions, and assertions about
 visible behavior. Keep mocks at external boundaries when needed. The `ErrorState` test checks
-heading focus, its accessible description, and the recovery action. The frontend pre-commit
-hook runs `npm test` once and blocks commits when tests fail.
+heading focus, its accessible description, and the recovery action.
 
 Infrastructure tests cover API URL validation, public and development route matching,
 error classification, query retry limits, and mutation retry prevention. Environment and
@@ -224,23 +223,38 @@ the document. Shared loading and empty state components and authorized private o
 routes are not implemented yet. The integration tests cover the existing workspace placeholder
 and verify that private and shared example paths fall through to the 404.
 
-V8 coverage includes frontend source files, including untested modules, and excludes tests,
-test setup, type declarations, and the browser entry point. The HTML report is written to
-`coverage/index.html`. There is no coverage threshold.
+V8 coverage includes executable frontend source, including untested modules. It excludes
+tests and their infrastructure, generated files, type declarations, the browser entry point,
+and declarative configuration such as route constants and theme tokens. Environment validation,
+route registration, and query policy remain covered as executable behavior.
+
+The baseline from 56 passing tests is 95.14% statements, 96.47% branches, 91.17% functions,
+and 94.68% lines. Run `npm run test:coverage` for the current figures and the HTML report at
+`coverage/index.html`. The baseline records the current scope and is not a pass threshold.
+
+## Quality gates
+
+Run `npm run ci` for formatting checks, lint, tests, and the production build. The build
+includes typechecking, so the CI script runs it only once. Coverage is measured separately.
+The root pre-commit hook runs the same CI command when staged changes touch `frontend/` and
+blocks the commit if any check fails. Backend-only changes skip the gate. Staged paths
+decide whether to run CI, and CI checks the frontend working tree without rewriting or
+staging files. Run `npm run format` before staging fixes.
 
 ## Commands
 
 Run these commands from `frontend/`:
 
-| Command                 | Purpose                                |
-| ----------------------- | -------------------------------------- |
-| `npm run dev`           | Start the Vite development server      |
-| `npm run build`         | Typecheck and build for production     |
-| `npm run preview`       | Preview the production build           |
-| `npm run typecheck`     | Check TypeScript project references    |
-| `npm run lint`          | Run ESLint                             |
-| `npm run format`        | Format frontend files with Prettier    |
-| `npm run format:check`  | Check formatting without writing files |
-| `npm test`              | Run tests once without watch mode      |
-| `npm run test:watch`    | Rerun tests as files change            |
-| `npm run test:coverage` | Run tests once and report V8 coverage  |
+| Command                 | Purpose                                              |
+| ----------------------- | ---------------------------------------------------- |
+| `npm run dev`           | Start the Vite development server                    |
+| `npm run build`         | Typecheck and build for production                   |
+| `npm run preview`       | Preview the production build                         |
+| `npm run typecheck`     | Check TypeScript project references                  |
+| `npm run lint`          | Run ESLint                                           |
+| `npm run format`        | Format frontend files with Prettier                  |
+| `npm run format:check`  | Check formatting without writing files               |
+| `npm test`              | Run tests once without watch mode                    |
+| `npm run test:watch`    | Rerun tests as files change                          |
+| `npm run test:coverage` | Run tests once and report V8 coverage                |
+| `npm run ci`            | Run format checks, lint, tests, typecheck, and build |
