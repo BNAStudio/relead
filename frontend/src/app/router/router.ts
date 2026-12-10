@@ -1,7 +1,7 @@
 import { createBrowserRouter, Outlet } from 'react-router';
 
 import { SystemErrorPage } from '@/app/pages/SystemErrorPage';
-import type { WorkspaceRouteMetadata } from '@/config/navigation';
+import { workspaceRouteMetadata } from '@/config/navigation';
 import { paths } from '@/config/paths';
 import { PublicLayout } from '@/layouts/public/PublicLayout';
 
@@ -24,11 +24,12 @@ export const router = createBrowserRouter([
         ? [
             {
               path: paths.devWorkspace,
+              handle: workspaceRouteMetadata.workspace,
               lazy: { Component: async () => (await import('@/layouts/app/AppLayout')).AppLayout },
               children: [
                 {
                   index: true as const,
-                  handle: { breadcrumb: 'Overview' } satisfies WorkspaceRouteMetadata,
+                  handle: workspaceRouteMetadata.overview,
                   lazy: {
                     Component: async () =>
                       (await import('@/features/workspace/OverviewPage')).OverviewPage,

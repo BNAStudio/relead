@@ -79,7 +79,6 @@ export function AppSidebar({
         )}
       </Box>
       <Box
-        id="workspace-navigation"
         component="nav"
         aria-label="Workspace"
         sx={{

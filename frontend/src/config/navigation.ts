@@ -1,5 +1,14 @@
 import { paths } from './paths';
 
+export interface WorkspaceRouteMetadata {
+  title: string;
+}
+
+export const workspaceRouteMetadata = {
+  workspace: { title: 'Workspace' },
+  overview: { title: 'Overview' },
+} satisfies Record<string, WorkspaceRouteMetadata>;
+
 export type WorkspaceModule =
   'overview' | 'playground' | 'leads' | 'agent' | 'tasks' | 'analytics' | 'settings';
 
@@ -12,7 +21,7 @@ export interface NavigationItem {
 export const mainNavigation: readonly NavigationItem[] = [
   {
     id: 'overview',
-    label: 'Overview',
+    label: workspaceRouteMetadata.overview.title,
     ...(import.meta.env.DEV ? { to: paths.devWorkspace } : {}),
   },
   { id: 'playground', label: 'AI Playground' },
@@ -23,7 +32,3 @@ export const mainNavigation: readonly NavigationItem[] = [
 ];
 
 export const bottomNavigation: readonly NavigationItem[] = [{ id: 'settings', label: 'Settings' }];
-
-export interface WorkspaceRouteMetadata {
-  breadcrumb: string;
-}

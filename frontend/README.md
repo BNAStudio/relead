@@ -41,6 +41,10 @@ The home route is public. The wildcard 404 is a system route. Guest-only and pri
   region. The sidebar defaults to 248 px on desktop and 72 px on tablets. Toggling it changes
   its width until the layout remounts. On mobile the header opens a temporary drawer that closes
   after navigation. Sidebar and drawer transitions respect reduced-motion preferences.
+- `AppHeader` stays visible above the scrolling main region. Its breadcrumbs use the
+  matched routes' `handle.title` values. Define workspace titles in `src/config/navigation.ts`
+  and reuse them in route handles and page headings. On mobile the header displays the current
+  page title with the drawer toggle.
 - `src/config/navigation.ts` defines the main and bottom sidebar links. React Router highlights
   a link for its own URL and its descendants. Register a destination only when its route is
   implemented and its access rules are in place.

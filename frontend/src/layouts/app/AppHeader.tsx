@@ -14,20 +14,25 @@ import { workspaceColors, workspaceLayout } from '@/shared/theme/tokens';
 interface AppHeaderProps {
   mobile: boolean;
   navigationExpanded: boolean;
+  navigationControls: string | undefined;
   onToggleNavigation: () => void;
 }
 
-export function AppHeader({ mobile, navigationExpanded, onToggleNavigation }: AppHeaderProps) {
+export function AppHeader({
+  mobile,
+  navigationExpanded,
+  navigationControls,
+  onToggleNavigation,
+}: AppHeaderProps) {
   const breadcrumbs = useMatches().flatMap(({ id, handle }) => {
-    const label = (handle as WorkspaceRouteMetadata | undefined)?.breadcrumb;
-    return label ? [{ id, label }] : [];
+    const title = (handle as WorkspaceRouteMetadata | undefined)?.title;
+    return title ? [{ id, title }] : [];
   });
-  const toggleLabel = navigationExpanded
-    ? mobile
-      ? 'Close navigation'
-      : 'Collapse sidebar'
-    : mobile
-      ? 'Open navigation'
+  const visibleBreadcrumbs = mobile ? breadcrumbs.slice(-1) : breadcrumbs;
+  const toggleLabel = mobile
+    ? 'Open navigation'
+    : navigationExpanded
+      ? 'Collapse sidebar'
       : 'Expand sidebar';
 
   return (
@@ -48,39 +53,48 @@ export function AppHeader({ mobile, navigationExpanded, onToggleNavigation }: Ap
         aria-label={toggleLabel}
         aria-expanded={navigationExpanded}
         aria-haspopup={mobile ? 'dialog' : undefined}
-        aria-controls={mobile && !navigationExpanded ? undefined : 'workspace-navigation'}
+        aria-controls={navigationControls}
         onClick={onToggleNavigation}
-        sx={{ color: 'text.secondary', ml: -0.5 }}
+        sx={{ color: 'text.secondary', ml: -0.5, flexShrink: 0 }}
       >
         {navigationExpanded && !mobile ? <MenuOpenIcon /> : <MenuIcon />}
       </IconButton>
       <Breadcrumbs
         aria-label="Breadcrumb"
         separator={<ChevronRightIcon sx={{ fontSize: 16 }} />}
-        sx={{ minWidth: 0, '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' } }}
+        maxItems={3}
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' },
+          '& .MuiBreadcrumbs-li': { minWidth: 0 },
+        }}
       >
-        {!mobile && (
-          <Typography variant="body2" color="text.secondary">
-            Workspace
-          </Typography>
-        )}
-        {breadcrumbs.map(({ id, label }, index) => (
-          <Typography
-            key={id}
-            variant="body2"
-            aria-current={index === breadcrumbs.length - 1 ? 'page' : undefined}
-            sx={{ fontWeight: 600, color: 'text.primary' }}
-          >
-            {label}
-          </Typography>
-        ))}
+        {visibleBreadcrumbs.map(({ id, title }, index) => {
+          const current = index === visibleBreadcrumbs.length - 1;
+
+          return (
+            <Typography
+              key={id}
+              variant="body2"
+              noWrap
+              aria-current={current ? 'page' : undefined}
+              sx={{
+                fontWeight: current ? 600 : 400,
+                color: current ? 'text.primary' : 'text.secondary',
+              }}
+            >
+              {title}
+            </Typography>
+          );
+        })}
       </Breadcrumbs>
       {import.meta.env.DEV && (
         <Chip
           label="Development"
           size="small"
           sx={{
-            ml: 'auto',
+            flexShrink: 0,
             bgcolor: workspaceColors.accentTint,
             color: 'text.primary',
             fontWeight: 600,

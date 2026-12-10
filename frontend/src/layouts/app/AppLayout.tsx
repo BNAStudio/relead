@@ -9,6 +9,7 @@ import { workspaceLayout } from '@/shared/theme/tokens';
 import { AppHeader } from './AppHeader';
 import { AppSidebar } from './AppSidebar';
 
+const navigationId = 'workspace-navigation';
 const sidebarSurface = { bgcolor: 'primary.main', color: 'primary.contrastText' } as const;
 
 export function AppLayout() {
@@ -67,6 +68,7 @@ export function AppLayout() {
           transitionDuration={reduceMotion ? 0 : undefined}
           slotProps={{
             paper: {
+              id: navigationId,
               'aria-label': 'Workspace navigation',
               sx: {
                 ...sidebarSurface,
@@ -81,6 +83,7 @@ export function AppLayout() {
       ) : (
         <Box
           component="aside"
+          id={navigationId}
           sx={{ ...sidebarSurface, minWidth: 0, minHeight: 0, overflow: 'hidden' }}
         >
           <AppSidebar compact={!expanded} />
@@ -97,6 +100,7 @@ export function AppLayout() {
         <AppHeader
           mobile={mobile}
           navigationExpanded={mobile ? drawerOpen : expanded}
+          navigationControls={!mobile || drawerOpen ? navigationId : undefined}
           onToggleNavigation={toggleNavigation}
         />
         <Box

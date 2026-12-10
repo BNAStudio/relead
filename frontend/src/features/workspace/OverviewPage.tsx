@@ -4,6 +4,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import brandMark from '@/assets/brand/favicon-primary.svg';
+import { workspaceRouteMetadata } from '@/config/navigation';
 import { workspaceColors, workspaceLayout } from '@/shared/theme/tokens';
 
 const panelPadding = { xs: 2.5, sm: 3, lg: 4 };
@@ -13,7 +14,7 @@ export function OverviewPage() {
     <Stack spacing={3}>
       <Box>
         <Typography variant="h1" sx={{ fontSize: 28, letterSpacing: '-0.02em' }}>
-          Overview
+          {workspaceRouteMetadata.overview.title}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
           Your workspace for sales intelligence and automation.
