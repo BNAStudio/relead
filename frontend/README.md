@@ -213,6 +213,17 @@ error classification, query retry limits, and mutation retry prevention. Environ
 route tests stub Vite's environment and restore it after each case. Retry tests use local
 rejections and make no network requests. The router has no parameterized path builders yet.
 
+Route integration tests drive the real router through the workspace, its nested Overview page,
+and the public home. They cover active and disabled navigation, desktop sidebar controls,
+mobile drawer keyboard behavior, and 404 recovery with development mode disabled. The tests
+stub browser media queries to select a breakpoint without depending on viewport layout.
+
+Error tests cover heading focus, safe fallback messages, route recovery links, and the global
+reload action. The reload test substitutes the browser reload call because jsdom cannot reload
+the document. Shared loading and empty state components and authorized private or shared
+routes are not implemented yet. The integration tests cover the existing workspace placeholder
+and verify that private and shared example paths fall through to the 404.
+
 V8 coverage includes frontend source files, including untested modules, and excludes tests,
 test setup, type declarations, and the browser entry point. The HTML report is written to
 `coverage/index.html`. There is no coverage threshold.
