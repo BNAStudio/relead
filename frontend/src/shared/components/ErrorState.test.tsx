@@ -1,11 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { ErrorState } from '@/shared/components/ErrorState';
+import { renderWithProviders } from '@/test/render';
 
-test('focuses the error heading and exposes a working recovery action', () => {
+test('focuses the error heading and exposes a working recovery action', async () => {
   const retry = vi.fn();
-  render(
+  const { user } = renderWithProviders(
     <ErrorState
       title="Connection lost"
       message="Check your connection and try again."
@@ -22,6 +23,6 @@ test('focuses the error heading and exposes a working recovery action', () => {
   expect(heading).toHaveAccessibleDescription('Check your connection and try again.');
   expect(screen.getByRole('main', { name: 'Connection lost' })).toContainElement(heading);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await user.click(screen.getByRole('button', { name: 'Try again' }));
   expect(retry).toHaveBeenCalledTimes(1);
 });

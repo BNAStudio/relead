@@ -191,15 +191,22 @@ tooltips. These checks cover selected WCAG 2.2 AA behaviors and do not establish
 
 ## Testing
 
-Vitest uses the existing Vite configuration and `@/` alias. It discovers `*.test.ts(x)` and
-`*.spec.ts(x)` files under `src/` and runs them in jsdom. The setup in `src/test/setup.ts`
+Vitest uses the existing Vite configuration and `@/` alias. It discovers `*.test.ts` and
+`*.test.tsx` files under `src/` and runs them in jsdom. The setup in `src/test/setup.ts`
 loads Testing Library DOM matchers and cleans up rendered components after each test.
 Import test APIs from `vitest`. TypeScript and ESLint check tests alongside application code.
 
-Keep component tests near the code they exercise and assert behavior through accessible roles
-and names. The `ErrorState` test checks the focused heading, its accessible description, and
-the recovery button. The frontend pre-commit hook runs `npm test` once and blocks commits
-when tests fail.
+Keep tests next to the source they exercise and shared testing infrastructure under `src/test/`.
+Call `renderWithProviders` from `@/test/render` once per component test. It supplies the MUI theme,
+a fresh QueryClient with query and mutation retries disabled, and a `user-event` session.
+Use the returned `rerender` to keep the same providers across updates. The DOM and query
+cache are cleaned up after the test. Pass `{ initialPath: '/' }` (or the path under test)
+only when the component needs `MemoryRouter` context.
+
+Prefer accessible role and name queries, awaited user interactions, and assertions about
+visible behavior. Keep mocks at external boundaries when needed. The `ErrorState` test checks
+heading focus, its accessible description, and the recovery action. The frontend pre-commit
+hook runs `npm test` once and blocks commits when tests fail.
 
 V8 coverage includes frontend source files, including untested modules, and excludes tests,
 test setup, type declarations, and the browser entry point. The HTML report is written to
