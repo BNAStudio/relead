@@ -38,8 +38,12 @@ The home route is public. The wildcard 404 is a system route. Guest-only and pri
 - `SharedLayout` is a reading-oriented shell with a teal top border and a narrower white content
   surface for a future authorized shared branch.
 - `AppLayout` combines a navy sidebar, a 64 px header, and an independently scrolling main
-  region. The sidebar starts expanded on desktop and compact on tablets. On mobile the header
-  opens a temporary drawer. Navigation labels and destinations live in `src/config/navigation.ts`.
+  region. The sidebar defaults to 248 px on desktop and 72 px on tablets. Toggling it changes
+  its width until the layout remounts. On mobile the header opens a temporary drawer that closes
+  after navigation. Sidebar and drawer transitions respect reduced-motion preferences.
+- `src/config/navigation.ts` defines the main and bottom sidebar links. React Router highlights
+  a link for its own URL and its descendants. Register a destination only when its route is
+  implemented and its access rules are in place.
 - Layouts render route children through `Outlet` and own the main landmark. Child pages supply
   the content. Layout dimensions live in `src/shared/theme/tokens.ts`.
 
