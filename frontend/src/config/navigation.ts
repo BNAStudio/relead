@@ -1,7 +1,7 @@
 import { isDevelopment } from './env';
 import { paths } from './paths';
 
-export interface WorkspaceRouteMetadata {
+interface WorkspaceRouteMetadata {
   title: string;
 }
 

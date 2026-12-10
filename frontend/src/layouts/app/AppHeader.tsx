@@ -9,7 +9,6 @@ import Typography from '@mui/material/Typography';
 import { useMatches } from 'react-router';
 
 import { isDevelopment } from '@/config/env';
-import type { WorkspaceRouteMetadata } from '@/config/navigation';
 import { workspaceColors, workspaceLayout } from '@/shared/theme/tokens';
 
 interface AppHeaderProps {
@@ -26,8 +25,8 @@ export function AppHeader({
   onToggleNavigation,
 }: AppHeaderProps) {
   const breadcrumbs = useMatches().flatMap(({ id, handle }) => {
-    const title = (handle as WorkspaceRouteMetadata | undefined)?.title;
-    return title ? [{ id, title }] : [];
+    if (typeof handle !== 'object' || handle === null || !('title' in handle)) return [];
+    return typeof handle.title === 'string' && handle.title ? [{ id, title: handle.title }] : [];
   });
   const visibleBreadcrumbs = mobile ? breadcrumbs.slice(-1) : breadcrumbs;
   const toggleLabel = mobile

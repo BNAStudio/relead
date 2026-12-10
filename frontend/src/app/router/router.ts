@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { createBrowserRouter, Outlet } from 'react-router';
 
 import { SystemErrorPage } from '@/app/pages/SystemErrorPage';
@@ -9,6 +10,7 @@ export const router = createBrowserRouter([
   {
     path: paths.home,
     Component: Outlet,
+    hydrateFallbackElement: createElement('p', { role: 'status' }, 'Loading ReLead…'),
     ErrorBoundary: SystemErrorPage,
     children: [
       {
