@@ -208,6 +208,11 @@ visible behavior. Keep mocks at external boundaries when needed. The `ErrorState
 heading focus, its accessible description, and the recovery action. The frontend pre-commit
 hook runs `npm test` once and blocks commits when tests fail.
 
+Infrastructure tests cover API URL validation, public and development route matching,
+error classification, query retry limits, and mutation retry prevention. Environment and
+route tests stub Vite's environment and restore it after each case. Retry tests use local
+rejections and make no network requests. The router has no parameterized path builders yet.
+
 V8 coverage includes frontend source files, including untested modules, and excludes tests,
 test setup, type declarations, and the browser entry point. The HTML report is written to
 `coverage/index.html`. There is no coverage threshold.

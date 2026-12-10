@@ -6,7 +6,8 @@ function readApiBaseUrl(value: string | undefined): string {
 
   const url = URL.parse(baseUrl);
   if (
-    !/^https?:\/\//i.test(baseUrl) ||
+    !/^https?:\/\/[^/]/i.test(baseUrl) ||
+    /[\\\s]/.test(baseUrl) ||
     !url?.hostname ||
     url.username ||
     url.password ||
