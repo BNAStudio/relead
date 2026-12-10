@@ -66,8 +66,15 @@ the browser and embeds it at build time, so use a public endpoint URL and keep c
 Git ignores local environment files and tracks the example.
 
 Import the validated `env.apiBaseUrl` and the `isDevelopment` flag from `@/config/env`.
-At startup the app fails with an explicit error if the URL is missing or invalid. Use an
+Loading the configuration fails with an explicit error if the URL is missing or invalid. Use an
 absolute HTTP(S) URL without credentials, a query, or a fragment.
+
+## HTTP client
+
+Import `apiClient` from `@/shared/api/client` for API requests. It uses the validated
+`env.apiBaseUrl` and a default timeout of 30 seconds. Use Axios request and response types
+for payloads and pass an `AbortSignal` through the request options to cancel a request.
+Axios rejections retain their original error, including cancellation and response details.
 
 ## Development workspace preview
 
@@ -95,7 +102,7 @@ tooltips. These checks cover selected WCAG 2.2 AA behaviors and do not establish
 
 - `app/` composes the application, providers, and routes. Keep page components separate from route definitions.
 - `config/` holds application configuration. Keep it independent of UI and feature code.
-- `shared/` holds reusable code that does not depend on application configuration or higher layers.
+- `shared/` holds reusable code independent of application configuration and higher layers. The HTTP client imports the validated environment configuration.
 - When needed, place domain code in `features/` and reusable page shells in `layouts/`. Both may use `config/` and `shared/`. Compose features and layouts in `app/`.
 - Use PascalCase for component files, lowercase names for non-component modules, and named exports from source files. Import directly from the defining module.
 - Group imports in this order: Node built-ins where applicable, packages, `@/` imports, then same-directory imports. Leave a blank line between groups.
