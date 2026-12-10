@@ -69,12 +69,28 @@ Import the validated `env.apiBaseUrl` and the `isDevelopment` flag from `@/confi
 Loading the configuration fails with an explicit error if the URL is missing or invalid. Use an
 absolute HTTP(S) URL without credentials, a query, or a fragment.
 
+## API contracts
+
+FastAPI's OpenAPI schema will be the single source of truth for API contracts. Once the backend
+schema is available, use `openapi-typescript` to generate the TypeScript contracts. Regenerate
+them whenever the schema changes. Never edit generated types by hand.
+
+Use the generated types for Axios request inputs and responses in TanStack Query query and
+mutation functions. Keep generated API contracts separate from frontend UI models. Map API
+responses to UI models in feature code when a view needs a different shape.
+
 ## HTTP client
 
 Import `apiClient` from `@/shared/api/client` for API requests. It uses the validated
 `env.apiBaseUrl` and a default timeout of 30 seconds. Use Axios request and response types
-for payloads and pass an `AbortSignal` through the request options to cancel a request.
-Axios rejections retain their original error, including cancellation and response details.
+for payloads. In query functions, pass TanStack Query's `signal` directly to Axios, for example
+`apiClient.get(url, { signal })`, and return the response data. Forward the same signal to
+every request made by that query. Axios rejections retain their original error, including
+cancellation and response details.
+
+When a real endpoint calls for a longer wait, such as a long-running AI operation, pass
+`timeout` in milliseconds in that request's Axios options alongside `signal`. Use a finite,
+endpoint-specific value. Timeouts remain distinct from cancellations and do not retry automatically.
 
 ## API errors
 
@@ -101,8 +117,44 @@ ID next, then the resource and every input that affects the result. Use
 `[feature, organizationId, resource, params]` for scoped data and `[feature, resource, params]`
 for global data. Define keys in the feature that owns the query.
 
-Use TanStack Query for server data and React state for UI concerns such as open panels and unsaved
-form input. Query functions can pass TanStack Query's `signal` directly to the existing Axios client.
+Use the same key for consumers of the same response. TanStack Query shares in-flight requests
+for matching keys on the same client. Use React state for UI concerns such as open panels
+and unsaved form input.
+
+### Query and mutation states
+
+- **Loading:** Show an initial loading state when a query is fetching without data (`isLoading`).
+  For an idle or paused pending query, show the missing prerequisite or connection state.
+- **Pending:** Keep existing data visible during background refetches. For writes, use the
+  mutation's `isPending` state to signal progress and disable its submit control.
+- **Success and empty:** Render returned data after success. Show an empty state only when
+  a successful response confirms there is no data to display.
+- **Error:** Show safe, actionable feedback after retries finish. If a refresh fails and data
+  is still available, keep it visible. Suppress failure feedback for intentional cancellation.
+
+### Writes and invalidation
+
+Mutations run concurrently by default and do not deduplicate. For a single-submit action,
+route clicks and keyboard submissions through one form handler, and guard that handler
+synchronously against reentry until the write settles. For operations on the same record
+that must run in order, use a shared mutation `scope.id` scoped to the organization and
+record. A scope queues calls and still executes each one. Use server idempotency for writes
+that require duplicate protection across tabs or clients once the API supports it.
+
+After a successful mutation, invalidate only the affected keys. Use a full key with
+`exact: true` for one cached result or a feature, organization, and resource prefix for
+affected lists and filters. Return or await the invalidation promise in `onSuccess` when
+the UI should stay pending until refetch completes.
+
+### Cache cleanup at authentication boundaries
+
+Once authentication is integrated, stop rendering the outgoing account or organization's
+query consumers before switching context. Cancel outgoing queries before removing their
+cache entries. On sign-out or account change, clear the query and mutation caches before
+mounting the next session. On an organization switch within the same account, remove outgoing
+organization queries using their scoped keys. Treat responses that vary by user as private
+even when they are not organization-scoped. In-flight writes may still finish server-side,
+so prevent old mutation callbacks from repopulating the new session's cache.
 
 ## Development workspace preview
 
