@@ -17,9 +17,9 @@ If you are developing a production application, we recommend updating the config
 
 ```js
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
       // Other configs...
 
@@ -34,42 +34,48 @@ export default defineConfig([
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
         tsconfigRootDir: import.meta.dirname,
       },
       // other options...
     },
   },
-])
-
+]);
 ```
 
 You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js
 // eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+import reactX from "eslint-plugin-react-x";
+import reactDom from "eslint-plugin-react-dom";
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
       // Other configs...
       // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
+      reactX.configs["recommended-typescript"],
       // Enable lint rules for React DOM
       reactDom.configs.recommended,
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
         tsconfigRootDir: import.meta.dirname,
       },
       // other options...
     },
   },
-])
-
+]);
 ```
+
+# Frontend quality gates
+
+The monorepo Git hook is managed by Husky at `.husky/pre-commit`. It checks staged paths and skips all frontend work when no staged path starts with `frontend/`, so backend-only commits remain unaffected.
+
+For staged frontend files, `lint-staged` runs ESLint with fixes and Prettier on JavaScript and TypeScript files, and Prettier on supported JSON, CSS, Markdown, HTML, and SVG files. The hook then runs the frontend `typecheck`, `lint`, `format:check`, and `test` scripts when configured. Any task failure blocks the commit. Missing scripts and missing CI workflow configuration are printed as explicit skips; detected GitHub Actions CI runs remotely and is not duplicated in the hook.
+
+Install dependencies with `cd frontend && npm ci`; the `prepare` script configures Husky to use the monorepo-root `.husky` directory. Husky hooks run in non-interactive shells and use npm and POSIX shell commands supported on macOS, Linux, and CI.
