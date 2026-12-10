@@ -20,6 +20,7 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // Keep Vite's compile-time flag here so production omits the preview chunks.
       ...(import.meta.env.DEV
         ? [
             {

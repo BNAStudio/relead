@@ -8,6 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import { useMatches } from 'react-router';
 
+import { isDevelopment } from '@/config/env';
 import type { WorkspaceRouteMetadata } from '@/config/navigation';
 import { workspaceColors, workspaceLayout } from '@/shared/theme/tokens';
 
@@ -89,7 +90,7 @@ export function AppHeader({
           );
         })}
       </Breadcrumbs>
-      {import.meta.env.DEV && (
+      {isDevelopment && (
         <Chip
           label="Development"
           size="small"

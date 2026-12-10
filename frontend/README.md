@@ -57,13 +57,26 @@ The home route is public. The wildcard 404 is a system route. Guest-only and pri
 Register future private or shared layouts as parent routes when the corresponding authorization
 is ready. The root router still handles the wildcard 404 and route errors.
 
+## Environment configuration
+
+From `frontend/`, copy `.env.example` to `.env.local` before running the app. Set
+`VITE_API_BASE_URL` to the API base URL. The example uses `http://localhost:8000/api/v1`.
+Set the variable in the build environment for deployed builds. Vite exposes this value to
+the browser and embeds it at build time, so use a public endpoint URL and keep credentials out.
+Git ignores local environment files and tracks the example.
+
+Import the validated `env.apiBaseUrl` and the `isDevelopment` flag from `@/config/env`.
+At startup the app fails with an explicit error if the URL is missing or invalid. Use an
+absolute HTTP(S) URL without credentials, a query, or a fragment.
+
 ## Development workspace preview
 
 From `frontend/`, run `npm run dev -- --host localhost --port 5173 --strictPort` and open
 [http://localhost:5173/dev/workspace](http://localhost:5173/dev/workspace). The preview renders
 `AppLayout` and the Overview page. Modules marked Soon have no destination. The preview uses no
-authentication or organization data and its route is registered only when `import.meta.env.DEV`
-is true. To check the production behavior, run `npm run build` and `npm run preview` and visit
+authentication or organization data. The router uses Vite's compile-time `DEV` flag directly
+so the preview route and its chunks are omitted from production builds. To check the production
+behavior, run `npm run build` and `npm run preview` and visit
 `/dev/workspace` on the preview server. It resolves to the system 404.
 
 ## Responsive and accessibility checks

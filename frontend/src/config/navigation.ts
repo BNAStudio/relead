@@ -1,3 +1,4 @@
+import { isDevelopment } from './env';
 import { paths } from './paths';
 
 export interface WorkspaceRouteMetadata {
@@ -22,7 +23,7 @@ export const mainNavigation: readonly NavigationItem[] = [
   {
     id: 'overview',
     label: workspaceRouteMetadata.overview.title,
-    ...(import.meta.env.DEV ? { to: paths.devWorkspace } : {}),
+    ...(isDevelopment ? { to: paths.devWorkspace } : {}),
   },
   { id: 'playground', label: 'AI Playground' },
   { id: 'leads', label: 'Leads' },
