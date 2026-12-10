@@ -11,6 +11,9 @@ The frontend is a React application built with TypeScript and Vite. React Router
 The global boundary catches rendering errors that reach it from its descendants. Its fallback
 focuses the heading, displays a generic message, and offers a keyboard-accessible button to reload
 the current page. React Router continues to handle route errors through `SystemErrorPage`.
+The React fallback, route error page, and 404 share `ErrorState`. It renders a labelled main
+landmark and focuses its heading on mount. Each caller supplies its message and recovery action.
+Page introductions and the Overview empty state are defined in their owning pages.
 
 ## Design system
 

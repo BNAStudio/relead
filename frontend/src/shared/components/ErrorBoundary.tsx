@@ -1,25 +1,10 @@
-import { Component, useEffect, useId, useRef, type ReactNode } from 'react';
+import { Component, type ReactNode } from 'react';
+import Button from '@mui/material/Button';
+import { ThemeProvider } from '@mui/material/styles';
 
-function ErrorFallback() {
-  const titleId = useId();
-  const titleRef = useRef<HTMLHeadingElement>(null);
+import { theme } from '@/shared/theme/theme';
 
-  useEffect(() => {
-    titleRef.current?.focus();
-  }, []);
-
-  return (
-    <main aria-labelledby={titleId}>
-      <h1 id={titleId} ref={titleRef} tabIndex={-1}>
-        Something went wrong
-      </h1>
-      <p>Reload the page to try again.</p>
-      <button type="button" onClick={() => window.location.reload()}>
-        Reload page
-      </button>
-    </main>
-  );
-}
+import { ErrorState } from './ErrorState';
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   override state = { hasError: false };
@@ -29,6 +14,19 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { hasError
   }
 
   override render() {
-    return this.state.hasError ? <ErrorFallback /> : this.props.children;
+    if (!this.state.hasError) return this.props.children;
+
+    return (
+      <ThemeProvider theme={theme}>
+        <ErrorState
+          message="Reload the page to try again."
+          action={
+            <Button type="button" variant="outlined" onClick={() => window.location.reload()}>
+              Reload page
+            </Button>
+          }
+        />
+      </ThemeProvider>
+    );
   }
 }

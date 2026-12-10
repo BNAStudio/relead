@@ -1,6 +1,8 @@
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
+import Link from '@mui/material/Link';
+import { isRouteErrorResponse, Link as RouterLink, useRouteError } from 'react-router';
 
 import { paths } from '@/config/paths';
+import { ErrorState } from '@/shared/components/ErrorState';
 
 export function SystemErrorPage() {
   const error = useRouteError();
@@ -10,10 +12,13 @@ export function SystemErrorPage() {
       : 'An unexpected error occurred. Please try again.';
 
   return (
-    <main aria-labelledby="route-error-title">
-      <h1 id="route-error-title">Something went wrong</h1>
-      <p role="status">{message}</p>
-      <Link to={paths.home}>Return home</Link>
-    </main>
+    <ErrorState
+      message={message}
+      action={
+        <Link component={RouterLink} to={paths.home}>
+          Return home
+        </Link>
+      }
+    />
   );
 }
