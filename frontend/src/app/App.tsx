@@ -1,7 +1,5 @@
 import { AppProviders } from '@/app/providers/AppProviders';
 
-function App() {
+export function App() {
   return <AppProviders />;
 }
-
-export default App;

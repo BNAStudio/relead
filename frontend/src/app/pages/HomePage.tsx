@@ -1,4 +1,4 @@
-export default function HomePage() {
+export function HomePage() {
   return (
     <main>
       <h1>ReLead</h1>

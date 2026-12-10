@@ -1,6 +1,7 @@
 import { createBrowserRouter, Outlet } from 'react-router';
+
 import { SystemErrorPage } from '@/app/pages/SystemErrorPage';
-import { paths } from '@/app/router/paths';
+import { paths } from '@/config/paths';
 
 export const router = createBrowserRouter([
   {
@@ -10,11 +11,11 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        lazy: { Component: async () => (await import('@/app/pages/HomePage')).default },
+        lazy: { Component: async () => (await import('@/app/pages/HomePage')).HomePage },
       },
       {
         path: paths.notFound,
-        lazy: { Component: async () => (await import('@/app/pages/NotFoundPage')).default },
+        lazy: { Component: async () => (await import('@/app/pages/NotFoundPage')).NotFoundPage },
       },
     ],
   },

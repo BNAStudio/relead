@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
-import { paths } from '@/app/router/paths';
 
-export default function NotFoundPage() {
+import { paths } from '@/config/paths';
+
+export function NotFoundPage() {
   return (
     <main aria-labelledby="not-found-title">
       <h1 id="not-found-title">Page not found</h1>

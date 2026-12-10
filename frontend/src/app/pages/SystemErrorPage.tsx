@@ -1,5 +1,6 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
-import { paths } from '@/app/router/paths';
+
+import { paths } from '@/config/paths';
 
 export function SystemErrorPage() {
   const error = useRouteError();
