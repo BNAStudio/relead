@@ -1,24 +1,20 @@
-import { createBrowserRouter } from 'react-router';
-import { RootLayout } from '@/app/pages/RootLayout';
+import { createBrowserRouter, Outlet } from 'react-router';
+import { SystemErrorPage } from '@/app/pages/SystemErrorPage';
+import { paths } from '@/app/router/paths';
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    Component: RootLayout,
+    path: paths.home,
+    Component: Outlet,
+    ErrorBoundary: SystemErrorPage,
     children: [
       {
         index: true,
-        lazy: async () => {
-          const { default: Component } = await import('@/app/pages/HomePage');
-          return { Component };
-        },
+        lazy: { Component: async () => (await import('@/app/pages/HomePage')).default },
       },
       {
-        path: '*',
-        lazy: async () => {
-          const { default: Component } = await import('@/app/pages/NotFoundPage');
-          return { Component };
-        },
+        path: paths.notFound,
+        lazy: { Component: async () => (await import('@/app/pages/NotFoundPage')).default },
       },
     ],
   },

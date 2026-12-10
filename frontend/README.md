@@ -1,27 +1,20 @@
 # ReLead frontend
 
-The frontend is a React application built with TypeScript and Vite. React Router runs in Data Mode; the current routes provide a minimal home page and a not-found page.
+The frontend is a React application built with TypeScript and Vite. React Router runs in Data Mode with a minimal home page and system-level not-found and error handling.
 
-## Source structure
+## Routing
 
-```text
-src/
-├── app/
-│   ├── pages/
-│   │   ├── HomePage.tsx
-│   │   ├── NotFoundPage.tsx
-│   │   └── RootLayout.tsx
-│   ├── router/
-│   │   └── router.tsx
-│   └── App.tsx
-├── assets/
-│   └── brand/
-└── main.tsx
-```
+`src/main.tsx` mounts `App` in React StrictMode. `App` connects the browser router to React through `RouterProvider`.
 
-`main.tsx` mounts `App` inside React `StrictMode`. `App` renders the shared `RouterProvider`; the router is created once in `app/router/router.tsx`. Its root route renders an `Outlet` and nests the home index route and the not-found route. Page components are loaded lazily through route `lazy` functions.
+- `src/app/router/router.tsx` defines the route tree. The root renders nested routes through `Outlet` and handles route errors with `SystemErrorPage`.
+- `src/app/router/paths.ts` defines paths used by routes and links. If a route needs parameters, define its URL builder here using React Router’s `generatePath`.
+- `src/app/pages/` contains the page components. The router loads the home page at `/` and the 404 page for unmatched URLs on demand.
 
-The router uses `@/` imports, which resolve to `src/` in both TypeScript and Vite. Keep route definitions in `app/router/` and route page modules in `app/pages/`. Keep the root route layout minimal; broader application layout and features are outside this routing foundation.
+Both routes are public. Guest-only and private routes depend on backend authentication. Permission-restricted routes and shared links require server-side authorization before registration.
+
+## Import alias
+
+`@/` resolves to `src/` in the TypeScript app project and Vite. Use it for app-to-app imports.
 
 ## Commands
 
