@@ -189,16 +189,35 @@ tooltips. These checks cover selected WCAG 2.2 AA behaviors and do not establish
 
 `@/` resolves to `src/` in TypeScript and Vite. Use it for imports outside the current directory. ESLint checks layer boundaries for static imports, re-exports, and literal dynamic imports in TypeScript source. These checks can prevent cycles between layers. They do not detect cycles within a layer or resolve computed imports.
 
+## Testing
+
+Vitest uses the existing Vite configuration and `@/` alias. It discovers `*.test.ts(x)` and
+`*.spec.ts(x)` files under `src/` and runs them in jsdom. The setup in `src/test/setup.ts`
+loads Testing Library DOM matchers and cleans up rendered components after each test.
+Import test APIs from `vitest`. TypeScript and ESLint check tests alongside application code.
+
+Keep component tests near the code they exercise and assert behavior through accessible roles
+and names. The `ErrorState` test checks the focused heading, its accessible description, and
+the recovery button. The frontend pre-commit hook runs `npm test` once and blocks commits
+when tests fail.
+
+V8 coverage includes frontend source files, including untested modules, and excludes tests,
+test setup, type declarations, and the browser entry point. The HTML report is written to
+`coverage/index.html`. There is no coverage threshold.
+
 ## Commands
 
 Run these commands from `frontend/`:
 
-| Command                | Purpose                                |
-| ---------------------- | -------------------------------------- |
-| `npm run dev`          | Start the Vite development server      |
-| `npm run build`        | Typecheck and build for production     |
-| `npm run preview`      | Preview the production build           |
-| `npm run typecheck`    | Check TypeScript project references    |
-| `npm run lint`         | Run ESLint                             |
-| `npm run format`       | Format frontend files with Prettier    |
-| `npm run format:check` | Check formatting without writing files |
+| Command                 | Purpose                                |
+| ----------------------- | -------------------------------------- |
+| `npm run dev`           | Start the Vite development server      |
+| `npm run build`         | Typecheck and build for production     |
+| `npm run preview`       | Preview the production build           |
+| `npm run typecheck`     | Check TypeScript project references    |
+| `npm run lint`          | Run ESLint                             |
+| `npm run format`        | Format frontend files with Prettier    |
+| `npm run format:check`  | Check formatting without writing files |
+| `npm test`              | Run tests once without watch mode      |
+| `npm run test:watch`    | Rerun tests as files change            |
+| `npm run test:coverage` | Run tests once and report V8 coverage  |
