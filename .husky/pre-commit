@@ -1,0 +1,44 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+if ! git diff --cached --name-only --diff-filter=ACMR | awk 'index($0, "frontend/") == 1 { found = 1 } END { exit !found }'; then
+  echo "[pre-commit] No staged frontend changes; skipping frontend validations."
+  exit 0
+fi
+
+printf '%s\n' '[pre-commit] Staged frontend changes detected.'
+
+if [ ! -x "$repo_root/frontend/node_modules/.bin/lint-staged" ]; then
+  echo "[pre-commit] ERROR: frontend dependencies are missing. Run npm ci in frontend/." >&2
+  exit 1
+fi
+
+npm --prefix "$repo_root/frontend" exec -- lint-staged
+
+run_script() {
+  script_name=$1
+  if node -e 'const p=require(process.argv[1]); process.exit(p.scripts?.[process.argv[2]] ? 0 : 1)' "$repo_root/frontend/package.json" "$script_name"; then
+    echo "[pre-commit] Running frontend $script_name..."
+    npm --prefix "$repo_root/frontend" run "$script_name"
+  else
+    echo "[pre-commit] SKIP: frontend script '$script_name' is not configured."
+  fi
+}
+
+run_script typecheck
+run_script lint
+run_script format:check
+run_script test
+
+ci_config=''
+for candidate in "$repo_root/.github/workflows"/*.yml "$repo_root/.github/workflows"/*.yaml "$repo_root/frontend/.github/workflows"/*.yml "$repo_root/frontend/.github/workflows"/*.yaml; do
+  if [ -f "$candidate" ]; then ci_config=$candidate; break; fi
+done
+if [ -n "$ci_config" ]; then
+  echo "[pre-commit] CI config found at ${ci_config#"$repo_root"/}; CI runs remotely and is not duplicated locally."
+else
+  echo "[pre-commit] SKIP: no GitHub Actions CI workflow is configured."
+fi
