@@ -76,12 +76,25 @@ Import `apiClient` from `@/shared/api/client` for API requests. It uses the vali
 for payloads and pass an `AbortSignal` through the request options to cancel a request.
 Axios rejections retain their original error, including cancellation and response details.
 
+## API errors
+
+`normalizeApiError` in `src/shared/api/errors.ts` classifies errors as HTTP, network, timeout,
+cancellation, or unexpected. HTTP errors retain their status. The original Axios rejection still
+holds backend details in `response.data` for feature code that can validate a known response shape.
+Keep raw response bodies, headers, and exception messages out of user-facing text and logs.
+
+`SystemErrorPage` uses the existing `ErrorState` and selects safe messages for invalid requests
+(400 and 422), authentication and access failures (401 and 403), missing resources (404),
+conflicts (409), rate limits (429), and server failures (5xx). Treat cancellation separately
+and skip failure feedback for requests the caller intentionally aborted.
+
 ## Server state
 
 `src/shared/api/query-client.ts` creates one TanStack Query client outside React. `AppProviders`
 provides it to routes. Query results stay fresh for 60 seconds and inactive entries are kept for
-5 minutes. Window focus does not trigger a refetch. Mutation retries are disabled. Queries keep
-TanStack Query's default retry behavior until centralized error handling defines a policy.
+5 minutes. Window focus does not trigger a refetch. Queries retry at most twice for Axios network
+errors and HTTP 502, 503, or 504. Mutations, cancellations, timeouts, other HTTP responses, and
+unexpected errors are not retried automatically.
 
 Start each query key with the owning feature. For organization-scoped data, put the organization
 ID next, then the resource and every input that affects the result. Use
