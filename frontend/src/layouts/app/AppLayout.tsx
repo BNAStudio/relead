@@ -1,0 +1,100 @@
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import Drawer from '@mui/material/Drawer';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { Outlet } from 'react-router';
+
+import { workspaceLayout } from '@/shared/theme/tokens';
+
+import { AppHeader } from './AppHeader';
+import { AppSidebar } from './AppSidebar';
+
+const sidebarSurface = { bgcolor: 'primary.main', color: 'primary.contrastText' } as const;
+
+export function AppLayout() {
+  const mobile = useMediaQuery((theme) => theme.breakpoints.down(workspaceLayout.tabletBreakpoint));
+  const desktop = useMediaQuery((theme) => theme.breakpoints.up(workspaceLayout.desktopBreakpoint));
+  const [desktopExpanded, setDesktopExpanded] = useState(true);
+  const [tabletExpanded, setTabletExpanded] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const expanded = desktop ? desktopExpanded : tabletExpanded;
+  const sidebarWidth = expanded
+    ? workspaceLayout.sidebarWidth
+    : workspaceLayout.compactSidebarWidth;
+
+  function toggleNavigation() {
+    if (mobile) {
+      setDrawerOpen((open) => !open);
+    } else if (desktop) {
+      setDesktopExpanded((open) => !open);
+    } else {
+      setTabletExpanded((open) => !open);
+    }
+  }
+
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: mobile ? 'minmax(0, 1fr)' : `${sidebarWidth}px minmax(0, 1fr)`,
+        gridTemplateRows: 'minmax(0, 1fr)',
+        height: '100vh',
+        '@supports (height: 100dvh)': { height: '100dvh' },
+        bgcolor: 'background.default',
+        overflow: 'hidden',
+      }}
+    >
+      {mobile ? (
+        <Drawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          slotProps={{
+            paper: {
+              'aria-label': 'Workspace navigation',
+              sx: {
+                ...sidebarSurface,
+                width: workspaceLayout.sidebarWidth,
+                maxWidth: workspaceLayout.drawerMaxWidth,
+              },
+            },
+          }}
+        >
+          <AppSidebar onClose={() => setDrawerOpen(false)} />
+        </Drawer>
+      ) : (
+        <Box component="aside" sx={{ ...sidebarSurface, minHeight: 0 }}>
+          <AppSidebar compact={!expanded} />
+        </Box>
+      )}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateRows: `${workspaceLayout.headerHeight}px minmax(0, 1fr)`,
+          minWidth: 0,
+          minHeight: 0,
+        }}
+      >
+        <AppHeader
+          mobile={mobile}
+          navigationExpanded={mobile ? drawerOpen : expanded}
+          onToggleNavigation={toggleNavigation}
+        />
+        <Box
+          component="main"
+          aria-label="Main content"
+          tabIndex={0}
+          sx={{
+            minWidth: 0,
+            minHeight: 0,
+            overflow: 'auto',
+            overflowWrap: 'anywhere',
+            p: workspaceLayout.gutter,
+            '&:focus-visible': { outlineOffset: -2 },
+          }}
+        >
+          <Outlet />
+        </Box>
+      </Box>
+    </Box>
+  );
+}

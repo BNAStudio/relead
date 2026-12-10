@@ -29,7 +29,31 @@ their color pairs have been validated.
 - `src/config/paths.ts` defines paths used by routes and links. If a route needs parameters, define its URL builder here using React Router’s `generatePath`.
 - `src/app/pages/` contains the page components. The router loads the home page at `/` and the 404 page for unmatched URLs on demand.
 
-Both routes are public. Guest-only and private routes depend on backend authentication. Permission-restricted routes and shared links require server-side authorization before registration.
+The home route is public. The wildcard 404 is a system route. Guest-only and private routes depend on backend authentication. Permission-restricted routes and shared links require server-side authorization before registration.
+
+## Layouts
+
+- `PublicLayout` renders the home route (`/`) with a white brand header and a responsive welcome
+  card that uses the existing ReLead mark.
+- `SharedLayout` is a reading-oriented shell with a teal top border and a narrower white content
+  surface for a future authorized shared branch.
+- `AppLayout` combines a navy sidebar, a 64 px header, and an independently scrolling main
+  region. The sidebar starts expanded on desktop and compact on tablets. On mobile the header
+  opens a temporary drawer. Navigation labels and destinations live in `src/config/navigation.ts`.
+- Layouts render route children through `Outlet` and own the main landmark. Child pages supply
+  the content. Layout dimensions live in `src/shared/theme/tokens.ts`.
+
+Register future private or shared layouts as parent routes when the corresponding authorization
+is ready. The root router still handles the wildcard 404 and route errors.
+
+## Development workspace preview
+
+From `frontend/`, run `npm run dev -- --host localhost --port 5173 --strictPort` and open
+[http://localhost:5173/dev/workspace](http://localhost:5173/dev/workspace). The preview renders
+`AppLayout` and the Overview page. Modules marked Soon have no destination. The preview uses no
+authentication or organization data and its route is registered only when `import.meta.env.DEV`
+is true. To check the production behavior, run `npm run build` and `npm run preview` and visit
+`/dev/workspace` on the preview server. It resolves to the system 404.
 
 ## Architecture conventions
 

@@ -22,3 +22,33 @@ export const lightPalette = {
 export const spacing = 8;
 export const borderRadius = 8;
 export const breakpoints = { xs: 0, sm: 600, md: 900, lg: 1200, xl: 1536 } as const;
+
+export const workspaceColors = {
+  border: '#E2E8F0',
+  sidebarText: '#AEBED9',
+  sidebarDivider: 'rgba(255, 255, 255, 0.12)',
+  sidebarHover: 'rgba(255, 255, 255, 0.07)',
+  sidebarSelected: 'rgba(255, 255, 255, 0.12)',
+  accentTint: '#E3F8F3',
+} as const;
+
+export const workspaceLayout = {
+  sidebarWidth: 248,
+  compactSidebarWidth: 72,
+  drawerMaxWidth: '85vw',
+  headerHeight: 64,
+  navigationHeight: 44,
+  sidebarPadding: 12,
+  activeIndicatorWidth: 3,
+  panelRadius: 12,
+  gutter: { xs: 2, sm: 3, lg: 4 },
+  tabletBreakpoint: 'sm',
+  desktopBreakpoint: 'md',
+} as const;
+
+export const layout = {
+  headerHeight: { xs: 56, md: 64 },
+  gutter: { xs: 2, sm: 3, lg: 4 },
+  brandMarkSize: 24,
+  welcomeMarkSize: { xs: 72, md: 112, lg: 144 },
+} as const;
