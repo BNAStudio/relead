@@ -1,22 +1,22 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 
-beforeEach(() => vi.resetModules());
+import { getApiBaseUrl } from './env';
+
 afterEach(() => vi.unstubAllEnvs());
 
 test.each([
   ['http://localhost:8000/api/v1', 'http://localhost:8000/api/v1'],
   ['  https://api.example.test/api/v1/  ', 'https://api.example.test/api/v1/'],
-])('accepts a valid API base URL %j', async (value, expected) => {
+])('accepts a valid API base URL %j', (value, expected) => {
   vi.stubEnv('VITE_API_BASE_URL', value);
 
-  const { env } = await import('./env');
-  expect(env.apiBaseUrl).toBe(expected);
+  expect(getApiBaseUrl()).toBe(expected);
 });
 
-test.each([undefined, '', '  '])('rejects missing or blank configuration (%j)', async (value) => {
+test.each([undefined, '', '  '])('rejects missing or blank configuration (%j)', (value) => {
   vi.stubEnv('VITE_API_BASE_URL', value);
 
-  await expect(import('./env')).rejects.toThrow('VITE_API_BASE_URL is required');
+  expect(getApiBaseUrl).toThrow('VITE_API_BASE_URL is required');
 });
 
 test.each([
@@ -29,10 +29,8 @@ test.each([
   'https://user:password@api.example.test',
   'https://api.example.test/api?',
   'https://api.example.test/api#section',
-])('rejects invalid API base URL %j', async (value) => {
+])('rejects invalid API base URL %j', (value) => {
   vi.stubEnv('VITE_API_BASE_URL', value);
 
-  await expect(import('./env')).rejects.toThrow(
-    'VITE_API_BASE_URL must be an absolute HTTP(S) URL',
-  );
+  expect(getApiBaseUrl).toThrow('VITE_API_BASE_URL must be an absolute HTTP(S) URL');
 });

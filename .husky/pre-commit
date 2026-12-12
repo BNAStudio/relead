@@ -15,4 +15,6 @@ else
 fi
 
 echo "[pre-commit] Staged frontend changes detected; running frontend CI."
-exec npm --prefix "$repo_root/frontend" run ci
+exec "$repo_root/frontend/node_modules/.bin/lint-staged" \
+  --hide-all --diff-filter=ACDMRT --verbose \
+  --config "$repo_root/frontend/lint-staged.config.mjs"

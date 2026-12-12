@@ -3,9 +3,20 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+import { validateApiBaseUrl } from './src/config/validate-api-base-url.ts';
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'relead-validate-build-env',
+      apply: 'build',
+      configResolved({ env }) {
+        validateApiBaseUrl(env.VITE_API_BASE_URL);
+      },
+    },
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

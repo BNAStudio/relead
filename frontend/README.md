@@ -21,9 +21,9 @@ Open the URL printed by Vite. The home is at `/` and the development workspace i
 `VITE_API_BASE_URL` is required. The example value is `http://localhost:8000/api/v1`.
 Use an absolute HTTP(S) URL without credentials, a query, or a fragment. Vite embeds
 this public value in the browser bundle, so do not put secrets in it. Local environment
-files are ignored by Git. Set the value before building for deployment. Validation
-currently runs when the application loads. A successful build alone does not confirm
-that the URL is valid.
+files are ignored by Git. Set the value before building for deployment. Vite rejects
+missing or invalid values before bundling. The browser uses the same validation rules
+at startup and shows a configuration message if the app cannot start.
 
 ## Architecture and conventions
 
@@ -117,7 +117,7 @@ Prefer accessible queries and behavior assertions.
 
 V8 coverage includes untested executable source and excludes declarations, generated code,
 test infrastructure, the browser entry point, and declarative configuration. The baseline
-is 95.19% statements, 95.97% branches, 91.17% functions, and 94.68% lines. It is a reference,
+is 95.19% statements, 95.97% branches, 91.42% functions, and 94.68% lines. It is a reference,
 not a threshold. The HTML report is written to `coverage/index.html`.
 
 Install Chromium once with `npx playwright install chromium --no-shell`. On Linux CI,
@@ -128,8 +128,10 @@ These checks do not establish WCAG conformance.
 
 Run `npm run ci` for format checks, lint, Vitest, and build. Build includes typecheck.
 With `CI=true`, the Vitest run also collects coverage. The root Husky hook invokes this
-command when staged paths touch `frontend/`. It checks the working tree, so stage your
-fixes before committing. Browser tests run outside pre-commit.
+command when staged paths touch `frontend/`. Lint-staged temporarily hides unstaged
+changes and untracked files, runs the checks against staged content, and restores local
+edits even when a check fails. Stage your fixes before retrying. Ignored local settings
+such as `.env.local` remain available to the build. Browser tests run outside pre-commit.
 
 [Frontend CI](../.github/workflows/frontend-ci.yml) uses Ubuntu, Node.js 24, a cached npm
 download store, and `npm ci`. Husky is disabled. The workflow runs the frontend gates and
