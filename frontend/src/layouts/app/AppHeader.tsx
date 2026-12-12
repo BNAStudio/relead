@@ -8,7 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import { useMatches } from 'react-router';
 
-import type { WorkspaceRouteMetadata } from '@/config/navigation';
+import { isDevelopment } from '@/config/env';
 import { workspaceColors, workspaceLayout } from '@/shared/theme/tokens';
 
 interface AppHeaderProps {
@@ -25,8 +25,8 @@ export function AppHeader({
   onToggleNavigation,
 }: AppHeaderProps) {
   const breadcrumbs = useMatches().flatMap(({ id, handle }) => {
-    const title = (handle as WorkspaceRouteMetadata | undefined)?.title;
-    return title ? [{ id, title }] : [];
+    if (typeof handle !== 'object' || handle === null || !('title' in handle)) return [];
+    return typeof handle.title === 'string' && handle.title ? [{ id, title: handle.title }] : [];
   });
   const visibleBreadcrumbs = mobile ? breadcrumbs.slice(-1) : breadcrumbs;
   const toggleLabel = mobile
@@ -89,7 +89,7 @@ export function AppHeader({
           );
         })}
       </Breadcrumbs>
-      {import.meta.env.DEV && (
+      {isDevelopment && (
         <Chip
           label="Development"
           size="small"

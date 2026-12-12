@@ -33,7 +33,7 @@ function sourceRules(...patterns) {
 }
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -57,5 +57,12 @@ export default defineConfig([
       message: `Modules in src/${layer}/ cannot depend on ${forbidden.join(', ')}.`,
     }),
   })),
+  {
+    files: ['src/shared/api/client.ts'],
+    rules: sourceRules(parentImport, {
+      regex: String.raw`^@\x2f(?!config\x2fenv$)(?:${restrictedLayers.shared.join('|')})(?:\x2f|\.|$)`,
+      message: 'The shared API client may use the centralized environment configuration.',
+    }),
+  },
   eslintConfigPrettier,
 ]);
